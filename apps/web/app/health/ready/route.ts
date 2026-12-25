@@ -10,8 +10,6 @@ export const dynamic = 'force-dynamic';
 // Readiness: boot complete, database reachable, migrations applied, document volume writable, worker heartbeat.
 // Deliberately independent of Google, Krisp and the AI provider.
 export async function GET() {
-  // DEMO (reverted at once): readiness always fails, so the deployer must refuse this candidate at the smoke stage.
-  if (process.env.NODE_ENV === 'production') return Response.json({ status: 'not_ready', checks: { demo: 'deliberate failure' } }, { status: 503 });
   const checks: Record<string, string> = {};
   let ok = true;
   try {
