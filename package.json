@@ -1,0 +1,36 @@
+{
+  "name": "kestrel",
+  "private": true,
+  "description": "Kestrel: recruiter sourcing CRM and screening workbench",
+  "license": "UNLICENSED",
+  "packageManager": "npm@11.12.1",
+  "engines": {
+    "node": "24.15.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @kestrel/web",
+    "build": "npm run build -w @kestrel/web && npm run build -w @kestrel/worker",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "db:generate": "drizzle-kit generate --config packages/db/drizzle.config.ts",
+    "db:migrate": "tsx packages/db/src/migrate-cli.ts",
+    "audit:deps": "npm audit --omit=dev --audit-level=high",
+    "check": "npm run typecheck && npm test && npm run audit:deps"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "@types/sanitize-html": "2.16.2",
+    "drizzle-kit": "0.31.11",
+    "esbuild": "0.28.2",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}
