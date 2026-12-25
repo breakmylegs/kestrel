@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Talent Workbench">
+  <defs>
+    <linearGradient id="g" x1="9" y1="8" x2="53" y2="58" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7778FF"/>
+      <stop offset="0.55" stop-color="#5B5CE2"/>
+      <stop offset="1" stop-color="#19B394"/>
+    </linearGradient>
+    <filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#22236D" flood-opacity=".24"/></filter>
+  </defs>
+  <path filter="url(#s)" fill="url(#g)" d="M32 4 54 16.5v25L32 54 10 41.5v-25Z"/>
+  <path fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" d="M20.5 22h23M32 22v22M24.5 34.5 32 42l11-13"/>
+  <circle cx="20.5" cy="22" r="2.4" fill="#fff"/><circle cx="43.5" cy="22" r="2.4" fill="#fff"/>
+</svg>

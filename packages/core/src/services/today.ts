@@ -129,3 +129,14 @@ export async function globalSearch(db: Db, actor: Actor, q: string) {
     select id, title, started_at from krisp_meeting where workspace_id = ${actor.workspaceId} and lower(coalesce(title,'')) like ${like} order by started_at desc nulls last limit 5`));
   return { candidates, jobs, calls };
 }
+
+/** Small counts for the navigation rail (real work only, never decorative). */
+export async function navCounts(db: Db, actor: Actor) {
+  const r = rows<{ tasks: number; drafts: number; calls: number; reviews: number }>(await db.execute(sql`
+    select
+      (select count(*)::int from task where workspace_id = ${actor.workspaceId} and owner_id = ${actor.userId} and status = 'open' and due_at < now() + interval '1 day') as tasks,
+      (select count(*)::int from outreach_draft where workspace_id = ${actor.workspaceId} and author_id = ${actor.userId} and status in ('draft','approved','copied')) as drafts,
+      (select count(*)::int from krisp_meeting where workspace_id = ${actor.workspaceId} and match_status in ('unmatched','suggested')) as calls,
+      (select count(*)::int from ai_analysis where workspace_id = ${actor.workspaceId} and status = 'succeeded' and human_review_status <> 'complete' and kind in ('cv_assessment','call_assessment')) as reviews`))[0];
+  return r ?? { tasks: 0, drafts: 0, calls: 0, reviews: 0 };
+}

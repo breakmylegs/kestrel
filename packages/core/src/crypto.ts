@@ -13,7 +13,8 @@ function masterKey(): Buffer {
   if (master) return master;
   const raw = secret('KESTREL_MASTER_KEY');
   if (!raw) {
-    if (process.env.NODE_ENV === 'test' || process.env.KESTREL_TEST === '1') {
+    // Tests and explicit local development only; never in production.
+    if (process.env.NODE_ENV !== 'production' && (process.env.NODE_ENV === 'test' || process.env.KESTREL_TEST === '1' || process.env.KESTREL_DEV_INSECURE_KEY === '1')) {
       master = createHash('sha256').update('kestrel-test-only-key').digest();
       return master;
     }

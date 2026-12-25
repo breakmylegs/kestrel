@@ -1,0 +1,21 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowJs": false,
+    "incremental": true,
+    "plugins": [{ "name": "next" }],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./*"],
+      "@kestrel/db": ["../../packages/db/src/index.ts"],
+      "@kestrel/db/*": ["../../packages/db/src/*"],
+      "@kestrel/core": ["../../packages/core/src/index.ts"],
+      "@kestrel/core/*": ["../../packages/core/src/*"],
+      "@kestrel/integrations": ["../../packages/integrations/src/index.ts"],
+      "@kestrel/integrations/*": ["../../packages/integrations/src/*"]
+    }
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}

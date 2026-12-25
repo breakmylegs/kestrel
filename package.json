@@ -1,6 +1,7 @@
 {
   "name": "kestrel",
   "private": true,
+  "type": "module",
   "description": "Kestrel: recruiter sourcing CRM and screening workbench",
   "license": "UNLICENSED",
   "packageManager": "npm@11.12.1",
