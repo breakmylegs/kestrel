@@ -78,7 +78,7 @@ export async function outreachReport(db: Db, actor: Actor, filter: ReportFilterT
       (select count(*) from resp where outcome = 'negative') as negative, (select count(*) from resp where outcome = 'later') as later,
       (select count(*) from resp where outcome = 'no_response') as no_response, (select count(*) from resp where outcome = 'do_not_contact') as dnc,
       (select count(*) from resp) as responses,
-      (select percentile_cont(0.5) within group (order by extract(epoch from cj.first_replied_at - cj.first_contacted_at) / 3600)
+      (select percentile_cont(0.5) within group (order by greatest(0, extract(epoch from cj.first_replied_at - cj.first_contacted_at)) / 3600)
          from candidate_job cj join job j on j.id = cj.job_id where ${scope} and cj.first_replied_at between ${from} and ${to} and cj.first_contacted_at is not null) as median_hours_to_response,
       (select count(*) from outreach_draft d where d.workspace_id = ${actor.workspaceId} and d.created_at between ${from} and ${to} ${filter.channel ? sql`and d.channel = ${filter.channel}` : sql``}) as drafts_created,
       (select count(*) from task t where t.workspace_id = ${actor.workspaceId} and t.status = 'done' and t.task_type in ('follow_up','linkedin','email') and t.completed_at between ${from} and ${to}) as follow_ups_completed`));
@@ -163,9 +163,9 @@ export async function pipelineReport(db: Db, actor: Actor, filter: ReportFilterT
       (select count(*)::int from candidate_job_stage_history h join candidate_job cj on cj.id = h.candidate_job_id join job j on j.id = cj.job_id join pipeline_stage ps on ps.id = h.to_stage_id
         where ${scope} and ps.kind in ('hired','rejected','withdrawn') and h.changed_at between ${from} and ${to}) as exits`))[0];
   const durations = rows<{ first_contact_days: number | null; reply_to_screen_days: number | null }>(await db.execute(sql`
-    select (select round((percentile_cont(0.5) within group (order by extract(epoch from cj.first_contacted_at - cj.created_at) / 86400))::numeric, 1)::float
+    select (select round((percentile_cont(0.5) within group (order by greatest(0, extract(epoch from cj.first_contacted_at - cj.created_at)) / 86400))::numeric, 1)::float
         from candidate_job cj join job j on j.id = cj.job_id where ${scope} and cj.first_contacted_at between ${from} and ${to}) as first_contact_days,
-      (select round((percentile_cont(0.5) within group (order by extract(epoch from h.changed_at - cj.first_replied_at) / 86400))::numeric, 1)::float
+      (select round((percentile_cont(0.5) within group (order by greatest(0, extract(epoch from h.changed_at - cj.first_replied_at)) / 86400))::numeric, 1)::float
         from candidate_job_stage_history h join candidate_job cj on cj.id = h.candidate_job_id join job j on j.id = cj.job_id join pipeline_stage ps on ps.id = h.to_stage_id
         where ${scope} and ps.milestone = 'screen' and cj.first_replied_at is not null and h.changed_at between ${from} and ${to}) as reply_to_screen_days`))[0];
   const ttf = rows<{ median_days: number | null; filled: number }>(await db.execute(sql`
@@ -291,4 +291,26 @@ export async function exportReportCsv(db: Db, actor: Actor, name: string, data: 
   requirePerm(actor, 'report.export');
   await audit(db, actor, 'report.export', { targetType: 'report', targetId: name, detail: { rows: data.length } });
   return toCsv(data);
+}
+
+// ---------------------------------------------------------------- audit log and AI health (settings)
+export async function auditLog(db: Db, actor: Actor, opts: { action?: string; offset?: number; limit?: number } = {}) {
+  requirePerm(actor, 'admin.audit');
+  const limit = Math.min(200, Math.max(1, opts.limit ?? 50)), offset = Math.max(0, opts.offset ?? 0);
+  const act = opts.action?.trim().slice(0, 80);
+  const where = act ? sql`a.workspace_id = ${actor.workspaceId} and a.action like ${act + '%'}` : sql`a.workspace_id = ${actor.workspaceId}`;
+  const items = rows<{ id: string; occurred_at: string; actor_kind: string; actor_name: string | null; action: string; target_type: string | null; target_id: string | null; outcome: string; ip: string | null }>(await db.execute(sql`
+    select a.id, a.occurred_at, a.actor_kind, u.display_name as actor_name, a.action, a.target_type, a.target_id, a.outcome, a.ip
+    from audit_event a left join app_user u on u.id = a.actor_id where ${where} order by a.occurred_at desc limit ${limit} offset ${offset}`));
+  const total = rows<{ n: number }>(await db.execute(sql`select count(*)::int as n from audit_event a where ${where}`))[0]?.n ?? 0;
+  const actions = rows<{ action: string }>(await db.execute(sql`select distinct split_part(action, '.', 1) as action from audit_event where workspace_id = ${actor.workspaceId} order by 1`)).map((r) => r.action);
+  return { items, total, actions, limit, offset };
+}
+
+export async function providerHealth(db: Db, workspaceId: string, provider: string) {
+  return rows<{ ok_at: string | null; fail_at: string | null; last_code: string | null; failures_7d: number }>(await db.execute(sql`
+    select max(occurred_at) filter (where ok) as ok_at, max(occurred_at) filter (where not ok) as fail_at,
+      (array_agg(code order by occurred_at desc) filter (where not ok))[1] as last_code,
+      count(*) filter (where not ok and occurred_at > now() - interval '7 days')::int as failures_7d
+    from integration_health_event where workspace_id = ${workspaceId} and provider = ${provider}`))[0] ?? { ok_at: null, fail_at: null, last_code: null, failures_7d: 0 };
 }

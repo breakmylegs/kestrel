@@ -17,3 +17,4 @@ secrets/
 *.age
 tsconfig.tsbuildinfo
 next-env.d.ts
+tests/visual/out/

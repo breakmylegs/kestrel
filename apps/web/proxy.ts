@@ -30,5 +30,6 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: [{ source: '/((?!_next/static|_next/image|brand/|icons/|illustrations/|health/|api/webhooks/|mcp).*)' }],
+  // Document routes set their own sandbox CSP; webhooks, health and MCP are not HTML pages.
+  matcher: [{ source: '/((?!_next/static|_next/image|brand/|icons/|illustrations/|health/|api/webhooks/|api/documents/|mcp).*)' }],
 };

@@ -20,6 +20,7 @@ export * as reports from './services/reports';
 export * as todaySvc from './services/today';
 export * as privacy from './services/privacy';
 export * as importer from './services/importer';
+export * as jobViews from './services/job-views';
 export * as ai from './ai/service';
 export * as redaction from './ai/redact';
 export * as prompts from './ai/prompts';

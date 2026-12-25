@@ -87,7 +87,7 @@ export async function listJobs(db: Db, actor: Actor, f: JobListFilter = {}) {
       count(*) filter (where cj.first_replied_at is not null)::int as replied,
       count(*) filter (where cj.first_contacted_at is not null)::int as contacted,
       max(cj.last_activity_at) as last_activity,
-      count(*) filter (where ps.kind = 'open' and cj.last_activity_at < now() - make_interval(days => coalesce((w.settings->>'stalledDays')::int, 10))))::int as stalled
+      count(*) filter (where ps.kind = 'open' and cj.last_activity_at < now() - make_interval(days => coalesce((w.settings->>'stalledDays')::int, 10)))::int as stalled
     from candidate_job cj join pipeline_stage ps on ps.id = cj.stage_id join workspace w on w.id = cj.workspace_id
     where cj.workspace_id = ${actor.workspaceId} and cj.job_id in (${sql.join(ids.map((i) => sql`${i}`), sql`, `)})
     group by cj.job_id`));

@@ -477,3 +477,28 @@ export function linkedInLimits(ws: { settings: schema.WorkspaceSettings }) {
   const s = settingsOf(ws);
   return { linkedin_connection: s.linkedinNoteLimit, linkedin_message: s.linkedinMessageLimit, linkedin_followup: s.linkedinMessageLimit };
 }
+
+/** Activate or deactivate a template without creating a new version. */
+export async function setTemplateActive(db: Db, actor: Actor, templateId: string, active: boolean) {
+  requirePerm(actor, 'outreach.draft');
+  const [t] = await db.select().from(schema.outreachTemplate).where(and(eq(schema.outreachTemplate.id, templateId), eq(schema.outreachTemplate.workspaceId, actor.workspaceId)));
+  if (!t) throw new NotFoundError('Template');
+  if (t.scope === 'personal' && t.ownerId !== actor.userId) throw new NotFoundError('Template');
+  await db.update(schema.outreachTemplate).set({ active, updatedAt: new Date() }).where(eq(schema.outreachTemplate.id, templateId));
+}
+
+/** One template with its current version, for editing. */
+export async function getTemplate(db: Db, actor: Actor, templateId: string) {
+  requirePerm(actor, 'record.read');
+  const [t] = await db.select().from(schema.outreachTemplate).where(and(eq(schema.outreachTemplate.id, templateId), eq(schema.outreachTemplate.workspaceId, actor.workspaceId)));
+  if (!t || (t.scope === 'personal' && t.ownerId !== actor.userId)) throw new NotFoundError('Template');
+  const [v] = await db.select().from(schema.outreachTemplateVersion).where(and(eq(schema.outreachTemplateVersion.templateId, templateId), eq(schema.outreachTemplateVersion.version, t.currentVersion)));
+  return { ...t, subject: v?.subject ?? null, body: v?.body ?? '' };
+}
+
+/** Uncertain Gmail sends for one person (to resolve from the composer). */
+export async function uncertainSends(db: Db, actor: Actor, candidateId: string) {
+  await assertCandidateAccess(db, actor, candidateId);
+  return db.select({ id: schema.outboundMessage.id, subject: schema.outboundMessage.subject, createdAt: schema.outboundMessage.createdAt })
+    .from(schema.outboundMessage).where(and(eq(schema.outboundMessage.candidateId, candidateId), eq(schema.outboundMessage.status, 'uncertain')));
+}
