@@ -49,7 +49,7 @@ const Env = z.object({
   OIDC_ROLE_CLAIM: z.string().default('urn:zitadel:iam:org:project:roles'),
   OIDC_SCOPES: z.string().default('openid profile email urn:zitadel:iam:org:project:roles'),
   WORKSPACE_SLUG: z.string().default('default'),
-  WORKSPACE_NAME: z.string().default('Recruiting'),
+  WORKSPACE_NAME: z.string().default('Celtic FC'),
   DOCUMENT_DIR: z.string().default('./.data/documents'),
   QUARANTINE_DIR: z.string().default('./.data/quarantine'),
   UPLOAD_MAX_BYTES: z.coerce.number().default(15 * 1024 * 1024),

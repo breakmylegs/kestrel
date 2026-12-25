@@ -26,7 +26,8 @@ OIDC_CLIENT_SECRET_FILE=/run/secrets/oidc_client_secret
 OIDC_ROLE_CLAIM=urn:zitadel:iam:org:project:roles
 OIDC_SCOPES=openid profile email urn:zitadel:iam:org:project:roles
 WORKSPACE_SLUG=default
-WORKSPACE_NAME=Kestrel
+# Used only when creating the workspace. Existing names are preserved.
+WORKSPACE_NAME="Celtic FC"
 TRUST_PROXY_HOPS=1
 
 # AI: litellm (default), openai, anthropic or none. Endpoints are set here only.
