@@ -51,4 +51,17 @@ unrecoverable. The database rows remain. Recovery: generate a new key, mark docu
 Gmail and re-enter Krisp keys, rotate webhook secrets, and re-upload CVs where needed.
 
 ## Test restore
-RESULT: pending
+RESULT: passed on 25 Dec 2026, 16:48 UTC, against the production backup (no candidate data existed yet).
+
+| Step | Result |
+|---|---|
+| Nightly backup script run by hand | 204 KB encrypted bundle, 3 migrations recorded |
+| Decrypt with the age key held only on the Proxmox host (sent over stdin into tmpfs, never written to the VM disk) | ok |
+| Manifest SHA-256 check (dump, documents, compose, env, image tags, migrations) | 6 of 6 OK |
+| `pg_restore --exit-on-error` into a throwaway Postgres container with no network | ok |
+| Row counts restored compared with live (migrations, workspaces, users, activity, audit events) | 3, 1, 2, 0, 13 in both |
+| Clean-up (container stopped, decrypted files removed) | done |
+
+Document decryption after restore is proven by the integration tests (envelope encryption round trip) rather than this
+run, because no CV had been uploaded yet. Repeat this test after real data exists: the script is in Home Ops
+`docs/deployment/RUNBOOK.md`.
