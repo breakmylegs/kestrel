@@ -16,15 +16,15 @@ export function PreferencesForm({ timezone, theme, zones }: { timezone: string; 
       exec(() => savePreferences({ timezone: tz, theme: th }), { failTitle: 'Preferences not saved', onOk: () => {
         try { localStorage.setItem('k-theme', th); } catch { /* ignore */ }
         document.cookie = `k-theme=${th}; path=/; max-age=31536000; samesite=lax`;
-        const dark = th === 'dark' || (th === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        const resolved = th === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : th;
+        document.documentElement.dataset.theme = resolved;
       } });
     }}>
       <Field label="Time zone" help={`Local time there now: ${now}`}>
         {(p) => <Select {...p} value={tz} onChange={(e) => setTz(e.target.value)}>{zones.map((z) => <option key={z} value={z}>{z.replace(/_/g, ' ')}</option>)}</Select>}
       </Field>
       <Field label="Theme" help="System follows your device setting.">
-        {(p) => <Select {...p} value={th} onChange={(e) => setTh(e.target.value)}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></Select>}
+        {(p) => <Select {...p} value={th} onChange={(e) => setTh(e.target.value)}><option value="system">Match system</option><option value="light">Light</option><option value="dark">Dark</option><option value="celtic">Celtic FC</option></Select>}
       </Field>
       <div className="sm:col-span-2"><Button type="submit" variant="primary" loading={pending}>Save preferences</Button></div>
     </form>

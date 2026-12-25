@@ -5,6 +5,8 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { Icon, type IconName } from '@/components/ui/icon';
 import { Avatar, cx } from '@/components/ui/primitives';
 import { Menu, Tip } from '@/components/ui/overlays';
+import * as M from '@radix-ui/react-dropdown-menu';
+import { savePreferences } from '@/app/(app)/actions/settings';
 import { GlobalSearch } from './search';
 
 type Counts = { tasks: number; drafts: number; calls: number; reviews: number };
@@ -116,7 +118,7 @@ function TopBar({ appName, user }: { appName: string; user: { name: string; role
       <div className="hidden min-w-0 flex-1 md:block"><GlobalSearch /></div>
       <div className="ml-auto flex items-center gap-1.5">
         <span className="md:hidden"><GlobalSearch compact /></span>
-        <ThemeToggle initial={user.theme} />
+        <ThemeMenu initial={user.theme} />
         <Link href="/help" className="grid size-9 place-items-center rounded-lg border border-line text-secondary hover:bg-subtle" aria-label="Help"><Icon name="help" size={18} /></Link>
         <span className="hidden md:block lg:hidden"><UserMenu user={user} /></span>
       </div>
@@ -124,20 +126,53 @@ function TopBar({ appName, user }: { appName: string; user: { name: string; role
   );
 }
 
-function ThemeToggle({ initial }: { initial: string }) {
-  const [theme, setTheme] = useState(initial);
-  const apply = (t: string) => {
+export const THEMES = [
+  { value: 'light', label: 'Light', swatch: ['#f6f7fb', '#5b5ce2'] },
+  { value: 'dark', label: 'Dark', swatch: ['#0b1020', '#7072ec'] },
+  { value: 'celtic', label: 'Celtic FC', swatch: ['#ffffff', '#0b7a3e'] },
+  { value: 'system', label: 'Match system', swatch: ['#f6f7fb', '#0b1020'] },
+] as const;
+
+/** Applies a theme to the page. "system" follows the operating system's light or dark setting. */
+export function applyTheme(t: string) {
+  try { localStorage.setItem('k-theme', t); } catch { /* private mode */ }
+  document.cookie = `k-theme=${t}; path=/; max-age=31536000; samesite=lax`;
+  const resolved = t === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : t;
+  document.documentElement.dataset.theme = resolved;
+}
+
+function ThemeMenu({ initial }: { initial: string }) {
+  const [theme, setTheme] = useState(() => (typeof window !== 'undefined' && localStorage.getItem('k-theme')) || initial || 'system');
+  const current = THEMES.find((t) => t.value === theme) ?? THEMES[3];
+  const choose = (t: string) => {
     setTheme(t);
-    try { localStorage.setItem('k-theme', t); } catch { /* private mode */ }
-    document.cookie = `k-theme=${t}; path=/; max-age=31536000; samesite=lax`;
-    const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    applyTheme(t);
+    void savePreferences({ theme: t }); // remembered on the profile; the page has already changed
   };
-  const next = theme === 'light' ? 'dark' : theme === 'dark' ? 'system' : 'light';
   return (
-    <button onClick={() => apply(next)} className="grid size-9 place-items-center rounded-lg border border-line text-secondary hover:bg-subtle" aria-label={`Theme: ${theme}. Switch to ${next}`} title={`Theme: ${theme}`}>
-      <Icon name={theme === 'dark' ? 'eye-off' : theme === 'light' ? 'eye' : 'columns'} size={18} />
-    </button>
+    <M.Root>
+      <M.Trigger asChild>
+        <button className="flex h-9 items-center gap-2 rounded-lg border border-line px-2.5 text-[13px] font-semibold text-secondary hover:bg-subtle" aria-label={`Theme: ${current.label}. Change theme`}>
+          <span aria-hidden className="relative size-4 overflow-hidden rounded-full border border-line-strong" style={{ background: `linear-gradient(135deg, ${current.swatch[0]} 50%, ${current.swatch[1]} 50%)` }} />
+          <span className="hidden sm:inline">{current.label}</span>
+          <Icon name="chevron-down" size={14} />
+        </button>
+      </M.Trigger>
+      <M.Portal>
+        <M.Content align="end" sideOffset={6} className="z-50 min-w-48 rounded-xl border border-line bg-raised p-1 shadow-md">
+          <M.Label className="px-2.5 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wide text-muted">Theme</M.Label>
+          <M.RadioGroup value={theme} onValueChange={choose}>
+            {THEMES.map((t) => (
+              <M.RadioItem key={t.value} value={t.value} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-ink outline-none data-[highlighted]:bg-subtle">
+                <span aria-hidden className="size-4 shrink-0 rounded-full border border-line-strong" style={{ background: `linear-gradient(135deg, ${t.swatch[0]} 50%, ${t.swatch[1]} 50%)` }} />
+                <span className="flex-1">{t.label}</span>
+                <M.ItemIndicator><Icon name="check" size={16} className="text-action" /></M.ItemIndicator>
+              </M.RadioItem>
+            ))}
+          </M.RadioGroup>
+        </M.Content>
+      </M.Portal>
+    </M.Root>
   );
 }
 

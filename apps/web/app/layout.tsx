@@ -20,7 +20,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en-GB" className={inter.variable} suppressHydrationWarning>
       <head>
         {/* Applies the saved theme before paint (no flash). Nonce-tagged for the strict CSP. */}
-        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('k-theme')||document.cookie.match(/k-theme=(\\w+)/)?.[1]||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}` }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('k-theme')||document.cookie.match(/k-theme=(\\w+)/)?.[1]||'system';if(['light','dark','celtic','system'].indexOf(t)<0)t='system';document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t}catch(e){}` }} />
       </head>
       <body>{children}</body>
     </html>

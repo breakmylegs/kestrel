@@ -83,6 +83,25 @@
   color-scheme: dark;
 }
 
+/* Celtic FC theme: club green and white, light canvas, deep green rail. Colours only (no crest or club marks).
+   Chart palette validated with the dataviz checker (all checks pass; amber needs labels or a table view, which every
+   chart provides). */
+[data-theme="celtic"] {
+  --k-canvas: #f3f8f4; --k-surface: #ffffff; --k-subtle: #f5faf6; --k-raised: #ffffff;
+  --k-rail: #00402a; --k-rail-raised: #0a5a3b; --k-rail-text: #d5ebdd; --k-selected: #e2f3e8;
+  --k-ink: #0c1f16; --k-secondary: #3b5446; --k-muted: #526b5d; --k-faint: #8aa395;
+  --k-line: #dbe8e0; --k-line-strong: #c3d6ca;
+  --k-action: #0b7a3e; --k-action-hover: #08602f; --k-link: #08602f; --k-focus: #3fb26f;
+  --k-ok: #08602f; --k-ok-bg: #e5f5eb; --k-warn: #b54708; --k-warn-bg: #fffaeb;
+  --k-danger: #b42318; --k-danger-bg: #fef3f2; --k-info: #175cd3; --k-info-bg: #eff8ff;
+  --k-ai: #08602f; --k-ai-bg: #eef8f1;
+  --k-c1: #0b7a3e; --k-c2: #2e90fa; --k-c3: #f79009; --k-c4: #6d6eea; --k-c5: #8aa395; --k-grid: #e6efe9;
+  --color-brand-50: #eef8f1; --color-brand-100: #e2f3e8; --color-brand-200: #bfe3cc; --color-brand-300: #8fcda6; --color-brand-400: #3fb26f;
+  --color-brand-500: #16934f; --color-brand-600: #0b7a3e; --color-brand-700: #08602f; --color-brand-800: #064d26; --color-brand-900: #033a1c;
+  color-scheme: light;
+}
+[data-theme="celtic"] ::selection { background: #bfe3cc; color: #033a1c; }
+
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
   body { @apply bg-canvas text-ink font-sans antialiased; font-size: 14px; line-height: 1.5; font-feature-settings: "cv11", "ss01"; }
