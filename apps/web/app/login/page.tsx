@@ -24,7 +24,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <main className="grid min-h-dvh lg:grid-cols-[1.15fr_1fr]">
       <section className="relative hidden overflow-hidden bg-rail p-10 text-white lg:flex lg:flex-col">
-        <div aria-hidden className="absolute -right-32 -top-40 size-[520px] rounded-full bg-[radial-gradient(circle,rgb(119_120_255/0.55),transparent_65%)]" />
+        <div aria-hidden className="absolute -right-32 -top-40 size-[520px] rounded-full bg-[radial-gradient(circle,var(--color-brand-400),transparent_65%)] opacity-55" />
         <div aria-hidden className="absolute -bottom-48 -left-24 size-[420px] rounded-full bg-[radial-gradient(circle,rgb(25_179_148/0.22),transparent_65%)]" />
         <div className="relative flex items-center gap-3">
           <img src="/brand/logo-mark.svg" alt="" className="size-10" />
