@@ -1,0 +1,22 @@
+# Never send these to the Docker build context.
+.git
+.github
+**/node_modules
+**/.next
+**/dist
+.data
+.work
+.codehouse
+coverage
+playwright-report
+test-results
+**/*.log
+.env
+.env.*
+!.env.example
+secrets
+**/*.pem
+**/*.key
+**/*.age
+**/*.dump
+**/*.sql.gz

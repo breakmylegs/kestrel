@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { drizzle as drizzlePg } from 'drizzle-orm/node-postgres';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import * as schema from './schema';
@@ -14,7 +15,14 @@ let cached: { db: Db; close: () => Promise<void> } | null = null;
  *   postgres://user:pass@host:5432/db  production (node-postgres pool, modest size)
  *   pglite://<dir> or pglite://memory   tests and local end-to-end runs (embedded PostgreSQL)
  */
-export async function createDb(url = process.env.DATABASE_URL ?? ''): Promise<{ db: Db; close: () => Promise<void> }> {
+function urlFromEnv(): string {
+  if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
+  const file = process.env.DATABASE_URL_FILE;
+  if (file) { try { return readFileSync(file, 'utf8').trim(); } catch { return ''; } }
+  return '';
+}
+
+export async function createDb(url = urlFromEnv()): Promise<{ db: Db; close: () => Promise<void> }> {
   if (!url) throw new Error('DATABASE_URL is not set');
   if (url.startsWith('pglite://')) {
     const { PGlite } = await import('@electric-sql/pglite');
