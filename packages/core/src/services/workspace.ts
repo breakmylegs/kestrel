@@ -3,6 +3,7 @@ import { schema, type Db, type DbOrTx, type WorkspaceSettings } from '@kestrel/d
 import { config } from '../config';
 import { type Actor, requirePerm } from '../permissions';
 import { audit } from '../audit';
+import { ValidationError } from '../errors';
 
 export const DEFAULT_STAGES: { key: string; name: string; kind: schema.StageKind; milestone: string | null }[] = [
   { key: 'identified', name: 'Identified', kind: 'open', milestone: 'identified' },
@@ -84,4 +85,15 @@ export async function updateSettings(db: Db, actor: Actor, patch: Partial<Worksp
   await db.update(schema.workspace).set({ settings: next, updatedAt: new Date() }).where(eq(schema.workspace.id, actor.workspaceId));
   await audit(db, actor, 'settings.update', { targetType: 'workspace', targetId: actor.workspaceId, detail: { keys: Object.keys(patch) } });
   return next;
+}
+
+/** Rename the workspace (shown in the navigation rail and page titles). Administrators only, audited. */
+export async function renameWorkspace(db: Db, actor: Actor, name: string) {
+  requirePerm(actor, 'admin.settings');
+  const n = name.trim().replace(/\s+/g, ' ');
+  if (n.length < 2 || n.length > 80) throw new ValidationError('Use a workspace name of 2 to 80 characters.');
+  const w = await getWorkspace(db, actor.workspaceId);
+  await db.update(schema.workspace).set({ name: n, updatedAt: new Date() }).where(eq(schema.workspace.id, actor.workspaceId));
+  await audit(db, actor, 'workspace.rename', { targetType: 'workspace', targetId: actor.workspaceId, detail: { from: w.name, to: n } });
+  return n;
 }

@@ -60,3 +60,7 @@ export async function scheduleDeletion(candidateId: string, days: number) {
 export async function cancelDeletion(candidateId: string) {
   return run(async (c, db) => { await privacy.cancelDeletion(db, c.actor, candidateId); revalidatePath('/settings/privacy'); }, 'Scheduled deletion cancelled');
 }
+
+export async function renameWorkspace(name: string) {
+  return run(async (c, db) => { await workspaceSvc.renameWorkspace(db, c.actor, name); revalidatePath('/', 'layout'); }, 'Workspace renamed');
+}

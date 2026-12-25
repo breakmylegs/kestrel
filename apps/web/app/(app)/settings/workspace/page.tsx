@@ -6,6 +6,7 @@ import { boot } from '@/lib/server/runtime';
 import { Panel, StatusBadge } from '@/components/ui/primitives';
 import { NoAccess } from '@/components/settings/no-access';
 import { WorkspaceForm } from './workspace-form';
+import { WorkspaceNameForm } from './name-form';
 
 export const metadata = { title: 'Workspace settings' };
 
@@ -19,6 +20,7 @@ export default async function WorkspaceSettingsPage() {
   const stages = await db.select().from(schema.pipelineStage).where(eq(schema.pipelineStage.pipelineId, pipe.id)).orderBy(asc(schema.pipelineStage.position));
   return (
     <div className="flex flex-col gap-4">
+      <Panel title="Workspace name"><div className="p-4"><WorkspaceNameForm initial={ws.name} /></div></Panel>
       <Panel title="Workspace policy" subtitle={`${ws.name} · default time zone ${ws.timezone}`}>
         <div className="p-4">
           <WorkspaceForm initial={{ stalledDays: s.stalledDays, linkedinNoteLimit: s.linkedinNoteLimit, linkedinMessageLimit: s.linkedinMessageLimit, blockAiOnUnknownConsent: s.blockAiOnUnknownConsent, rawPayloadRetentionDays: s.rawPayloadRetentionDays, aiEnabled: s.aiEnabled }} />
