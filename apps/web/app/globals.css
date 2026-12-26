@@ -157,6 +157,16 @@
 [data-theme="fightmilk"] .bg-action.text-white,
 [data-theme="fightmilk"] .bg-action .text-white { color: #121212; }
 
+
+/* Density: comfortable (default, 52 px rows) or compact (40 px rows). Hit targets stay at least 24 px (WCAG 2.5.8). */
+.k-row { height: 52px; }
+[data-density="compact"] .k-row { height: 40px; }
+[data-density="compact"] .k-row > td { padding-top: 4px; padding-bottom: 4px; }
+[data-density="compact"] main li > a, [data-density="compact"] main li > div { padding-top: 6px; padding-bottom: 6px; }
+/* Focus never hides behind the sticky top bar or the phone navigation (WCAG 2.4.11). */
+html { scroll-padding-top: 76px; scroll-padding-bottom: 84px; }
+@media (min-width: 801px) { html { scroll-padding-bottom: 24px; } }
+
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
   body { @apply bg-canvas text-ink font-sans antialiased; font-size: 14px; line-height: 1.5; font-feature-settings: "cv11", "ss01"; }

@@ -8,6 +8,8 @@ import { Menu, Tip } from '@/components/ui/overlays';
 import * as M from '@radix-ui/react-dropdown-menu';
 import { savePreferences } from '@/app/(app)/actions/settings';
 import { GlobalSearch } from './search';
+import { KeyboardShortcuts } from './shortcuts';
+import { applyTheme, applyDensity, currentDensity, type Density } from '@/lib/client/prefs';
 
 type Counts = { tasks: number; drafts: number; calls: number; reviews: number };
 const NAV: { href: string; label: string; icon: IconName; count?: keyof Counts }[] = [
@@ -34,6 +36,7 @@ export function Shell({ children, appName, tagline, workspace, user, counts, per
 
   return (
     <PermCtx.Provider value={perms}>
+      <KeyboardShortcuts />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-md focus:bg-surface focus:px-3 focus:py-2 focus:shadow-md">Skip to content</a>
       <div className="min-h-dvh md:grid md:grid-cols-[72px_1fr] lg:grid-cols-[240px_1fr]">
         {/* Rail: icons on tablet, labelled on desktop, hidden on phone. */}
@@ -134,17 +137,17 @@ export const THEMES = [
   { value: 'system', label: 'Match system', swatch: ['#f6f7fb', '#0b1020'] },
 ] as const;
 
-/** Applies a theme to the page. "system" follows the operating system's light or dark setting. */
-export function applyTheme(t: string) {
-  try { localStorage.setItem('k-theme-v2', t); } catch { /* private mode */ }
-  document.cookie = `k-theme2=${t}; path=/; max-age=31536000; samesite=lax`;
-  const resolved = t === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : t;
-  document.documentElement.dataset.theme = resolved;
-}
-
 function ThemeMenu({ initial }: { initial: string }) {
   const [theme, setTheme] = useState(() => (typeof window !== 'undefined' && localStorage.getItem('k-theme-v2')) || initial || 'fightmilk');
   const current = THEMES.find((t) => t.value === theme) ?? THEMES[0];
+  const [density, setDensity] = useState<Density>('comfortable');
+  useEffect(() => {
+    setDensity(currentDensity());
+    const onTheme = (e: Event) => setTheme((e as CustomEvent<string>).detail);
+    const onDensity = (e: Event) => setDensity((e as CustomEvent<Density>).detail);
+    window.addEventListener('kestrel:theme', onTheme); window.addEventListener('kestrel:density', onDensity);
+    return () => { window.removeEventListener('kestrel:theme', onTheme); window.removeEventListener('kestrel:density', onDensity); };
+  }, []);
   const choose = (t: string) => {
     setTheme(t);
     applyTheme(t);
@@ -167,6 +170,16 @@ function ThemeMenu({ initial }: { initial: string }) {
               <M.RadioItem key={t.value} value={t.value} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-ink outline-none data-[highlighted]:bg-subtle">
                 <span aria-hidden className="size-4 shrink-0 rounded-full border border-line-strong" style={{ background: `linear-gradient(135deg, ${t.swatch[0]} 50%, ${t.swatch[1]} 50%)` }} />
                 <span className="flex-1">{t.label}</span>
+                <M.ItemIndicator><Icon name="check" size={16} className="text-action" /></M.ItemIndicator>
+              </M.RadioItem>
+            ))}
+          </M.RadioGroup>
+          <M.Separator className="my-1 h-px bg-line" />
+          <M.Label className="px-2.5 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wide text-muted">Density</M.Label>
+          <M.RadioGroup value={density} onValueChange={(v) => { setDensity(v as Density); applyDensity(v as Density); }}>
+            {(['comfortable', 'compact'] as const).map((d) => (
+              <M.RadioItem key={d} value={d} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-ink outline-none data-[highlighted]:bg-subtle">
+                <span className="flex-1">{d === 'comfortable' ? 'Comfortable' : 'Compact'}</span>
                 <M.ItemIndicator><Icon name="check" size={16} className="text-action" /></M.ItemIndicator>
               </M.RadioItem>
             ))}

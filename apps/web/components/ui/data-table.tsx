@@ -58,7 +58,7 @@ export function DataTable<T extends { id: string }>({ data, columns, selectable,
           {table.getRowModel().rows.map((row) => {
             const href = rowHref?.(row.original);
             return (
-              <tr key={row.id} data-selected={row.getIsSelected() || undefined} className="h-[52px] hover:bg-subtle data-[selected]:bg-selected">
+              <tr key={row.id} data-selected={row.getIsSelected() || undefined} className="k-row hover:bg-subtle data-[selected]:bg-selected">
                 {selectable && (
                   <td className="px-3"><input type="checkbox" aria-label="Select row" checked={row.getIsSelected()} onChange={row.getToggleSelectedHandler()} className="size-4 accent-[var(--color-action)]" /></td>
                 )}
