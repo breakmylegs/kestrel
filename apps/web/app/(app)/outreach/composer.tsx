@@ -11,6 +11,7 @@ import { useToast } from '@/components/ui/toast';
 import { contact, fmtDate, CHANNEL_LABEL } from '@/lib/format';
 import { RecordResponseDialog } from '@/components/outreach/record-response';
 import { useAnalysis } from '@/components/outreach/use-analysis';
+import { ContactWarnings } from '@/components/outreach/contact-warnings';
 import { toLocalInput, fromLocalInput } from '@/components/outreach/tz';
 import { saveDraft, draftFromTemplate, requestAiDraft, recordCopied, markSent, sendViaGmail, resolveUncertain, startPlan, type DraftState } from '@/app/(app)/actions/outreach';
 
@@ -175,6 +176,7 @@ export function Composer({ data }: { data: ComposeData }) {
             {sent && <AlertBanner tone="ok" title="This message has been sent">It is recorded in the outreach history. <Link href={`/outreach?candidate=${c.id}${data.opp ? `&opp=${data.opp}` : ''}`} className="font-semibold underline">Start a new message</Link></AlertBanner>}
           </div>
 
+          {!sent && <ContactWarnings candidateId={c.id} candidateJobId={data.opp ?? null} />}
           <div className="sticky bottom-16 flex flex-wrap items-center gap-2 border-t border-line bg-surface px-4 py-3 md:bottom-0 rounded-b-xl">
             <p className={cx('mr-auto text-[12px] tabular', over ? 'font-semibold text-danger' : 'text-muted')} aria-live="polite">
               {counter} characters{limit !== undefined ? ` of ${limit}` : ''}{over ? ' · over the LinkedIn limit' : ''}{dirty ? ' · unsaved changes' : draft ? ' · saved' : ''}

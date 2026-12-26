@@ -3,6 +3,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Panel, StatusBadge, EmptyState, Button, Avatar } from '@/components/ui/primitives';
 import { Textarea, Select } from '@/components/ui/fields';
+import { lintFeedback } from '@kestrel/core/lint/criteria';
 import { useToast } from '@/components/ui/toast';
 import { fmtDateTime } from '@/lib/format';
 import { addNote, editNote } from '@/app/(app)/actions/records';
@@ -31,7 +32,12 @@ export function NotesTab({ candidateId, notes, me, isAdmin, canWrite, feedbackOn
             setBody(''); toast({ tone: 'ok', title: 'Note added' }); router.refresh();
           }); }}>
             <label htmlFor="note-body" className="text-[12.5px] font-semibold text-secondary">Note</label>
-            <Textarea id="note-body" rows={6} value={body} onChange={(e) => setBody(e.target.value)} />
+            <Textarea id="note-body" rows={6} value={body} onChange={(e) => setBody(e.target.value)} aria-describedby="note-nudge" />
+            {(() => { const f = lintFeedback(body); return f.length ? (
+              <div id="note-nudge" role="status" className="rounded-lg border border-warn/25 bg-warn-bg px-3 py-2 text-[12.5px] text-secondary">
+                <p className="font-bold text-warn">Make this feedback evidence-based</p>
+                <ul className="mt-1 list-disc pl-5">{f.map((x, i) => <li key={i}><strong>{x.term}</strong>: {x.reason} {x.suggestion}</li>)}</ul>
+              </div>) : null; })()}
             <label htmlFor="note-conf" className="text-[12.5px] font-semibold text-secondary">Confidentiality</label>
             <Select id="note-conf" value={conf} onChange={(e) => setConf(e.target.value as typeof conf)}><option value="standard">Standard</option><option value="internal">Internal</option><option value="confidential">Confidential</option></Select>
             <p className="text-[12px] text-muted">Notes may be disclosed if the person asks for their data. Confidential notes are flagged for review first.</p>

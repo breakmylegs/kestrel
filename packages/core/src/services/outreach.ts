@@ -13,6 +13,7 @@ import { assertCandidateAccess, primaryEmail } from './candidates';
 import { getOpportunity, setContactStatus } from './pipeline';
 import { createTask } from './records';
 import { settingsOf, getWorkspace } from './workspace';
+import { cancelPlanStepsAfterReply } from './workflow';
 
 export const CHANNEL_LABEL: Record<schema.Channel, string> = {
   linkedin_connection: 'LinkedIn connection note', linkedin_message: 'LinkedIn message', linkedin_followup: 'LinkedIn follow-up',
@@ -432,6 +433,7 @@ export async function recordResponse(db: Db, actor: Actor, input: z.input<typeof
       if (v.outcome !== 'no_response') {
         const [cj] = await tx.select().from(schema.candidateJob).where(eq(schema.candidateJob.id, v.candidateJobId));
         if (cj && !cj.firstRepliedAt) await tx.update(schema.candidateJob).set({ firstRepliedAt: respondedAt }).where(eq(schema.candidateJob.id, cj.id));
+        await cancelPlanStepsAfterReply(tx, actor, v.candidateJobId);
       }
     }
     if (v.outcome === 'do_not_contact') {

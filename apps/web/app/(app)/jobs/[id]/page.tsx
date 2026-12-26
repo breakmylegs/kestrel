@@ -10,6 +10,7 @@ import { JOB_STATE, CHANNEL_LABEL, contact, fmtDate, fmtDateTime, ago } from '@/
 import { JobForm, type JobFormValues } from '@/components/jobs/job-form';
 import { StateMenu } from './state-menu';
 import { CriteriaPanel, type CriterionView, type ProposalAnalysis } from './criteria-panel';
+import { JobInsights } from './insights';
 import { PipelineBoard } from './pipeline-board';
 
 const TABS = [
@@ -102,6 +103,7 @@ export default async function JobPage({ params, searchParams }: { params: Promis
         <div className="flex min-w-0 flex-col gap-4">
           <CriteriaPanel jobId={job.id} criteria={crit} analysis={analysis} canEdit={ctxCan.criteria} canRunAi={ctxCan.ai && ctxCan.criteria} aiAvailable={avail.available} aiReason={avail.reason}
             hasSources={!!(job.description || job.recruiterNotes || job.hiringManagerNotes)} />
+          <JobInsights db={db} actor={ctx.actor} job={job} />
           {job.disqualifiers && (
             <Panel title="Disqualifying constraints" subtitle="Recruiter-authored. Must be lawful and job-relevant.">
               <p className="whitespace-pre-wrap px-4 py-3 text-[13.5px]">{job.disqualifiers}</p>

@@ -177,9 +177,10 @@ function FindingRow({ data, a, criterion, finding, status }: { data: EvidenceDat
               {finding.evidence.map((e, i) => {
                 const href = locatorHref(data.candidateId, e);
                 return (
-                  <li key={i} className="flex gap-2 rounded-md border border-line bg-subtle px-3 py-1.5">
-                    <span aria-hidden className="mt-1.5 size-1.5 shrink-0 rounded-full bg-evidence" />
+                  <li key={i} className={cx('flex gap-2 rounded-md border px-3 py-1.5', (e as { verified?: boolean }).verified === false ? 'border-warn/30 bg-warn-bg' : 'border-line bg-subtle')}>
+                    <span aria-hidden className={cx('mt-1.5 size-1.5 shrink-0 rounded-full', (e as { verified?: boolean }).verified === false ? 'bg-warn' : 'bg-evidence')} />
                     <span className="min-w-0"><q className="text-[12.5px] text-ink">{e.excerpt}</q>
+                    {(e as { verified?: boolean }).verified === false && <span className="mt-0.5 block text-[11.5px] font-semibold text-warn">This quote was not found word for word in the CV text. Check the CV before relying on it.</span>}
                     <span className="mt-0.5 block text-[11.5px] font-semibold">{href ? <Link href={href} className="text-link hover:underline">{e.source.toUpperCase()} · {e.locator}</Link> : <span className="text-muted">{e.source} · {e.locator}</span>}</span></span>
                   </li>
                 );

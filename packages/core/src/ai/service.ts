@@ -140,6 +140,16 @@ export async function requestReplyClassification(db: Db, actor: Actor, candidate
 // ---------------------------------------------------------------- execution (worker)
 type Built = { system: string; input: string; schemaName: string; jsonSchema: Record<string, unknown>; validate: (o: unknown) => unknown; model: string; maxOutputTokens: number; criteria?: schema.CriterionRow[] };
 
+/** Whitespace-, case- and punctuation-insensitive check that a quoted excerpt appears in the source the model saw. */
+export function quoteFound(source: string, excerpt: string): boolean {
+  const norm = (s: string) => s.toLowerCase().replace(/[‘’“”]/g, "'").replace(/[^a-z0-9\[\]' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const s = norm(source);
+  // An excerpt may join parts with an ellipsis; every substantial part must appear in the source.
+  const parts = excerpt.split(/\.\.\.|…/).map(norm).filter((p) => p.length >= 8);
+  if (!parts.length) return true; // too short to judge either way
+  return parts.every((p) => s.includes(p));
+}
+
 function clip(s: string, n = MAX_SOURCE_CHARS) { return s.length > n ? s.slice(0, n) + '\n[truncated]' : s; }
 const mmss = (ms: number | null) => (ms === null ? '' : `${String(Math.floor(ms / 60000)).padStart(2, '0')}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`);
 
@@ -235,6 +245,16 @@ export async function runAnalysis(db: Db, analysisId: string, extra: Record<stri
     let output: unknown;
     try { output = b.validate(res.output); } catch { throw new AiProviderError('invalid_output', 'The model reply did not match the required schema'); }
     checkBanned(output);
+    // Every quoted excerpt is checked against the exact (redacted) source text the model was given.
+    let unverified = 0;
+    if (a.kind === 'cv_assessment') {
+      for (const c of (output as CvOutT).criteria) for (const ev of c.evidence as (typeof c.evidence[number] & { verified?: boolean })[]) { ev.verified = quoteFound(b.input, ev.excerpt); if (!ev.verified) unverified++; }
+    }
+    if (a.kind === 'call_assessment') {
+      const o = output as Record<string, unknown>;
+      for (const v of Object.values(o)) if (Array.isArray(v)) for (const f of v as { excerpt?: string; verified?: boolean }[]) if (f && typeof f === 'object' && typeof f.excerpt === 'string' && f.excerpt) { f.verified = quoteFound(b.input, f.excerpt); if (!f.verified) unverified++; }
+    }
+    if (unverified) (output as Record<string, unknown>).unverified_quotes = unverified;
     let coverage: number | null = null;
     if (a.kind === 'cv_assessment' && b.criteria) {
       const o = output as CvOutT;
