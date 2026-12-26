@@ -59,3 +59,21 @@ export async function pendingMigrations(db: Db): Promise<string[]> {
     return listMigrations().map((m) => m.name);
   }
 }
+
+// Expand-and-contract policy: anything that drops, rewrites or bulk-deletes data needs a person's approval first.
+export const DESTRUCTIVE: [RegExp, string][] = [
+  [/\bDROP\s+(TABLE|SCHEMA|DATABASE|INDEX\s+CONCURRENTLY|VIEW|TYPE)\b/i, 'drops an object'],
+  [/\bALTER\s+TABLE\b[^;]*\bDROP\s+(COLUMN|CONSTRAINT)\b/i, 'drops a column or constraint'],
+  [/\bALTER\s+TABLE\b[^;]*\bALTER\s+COLUMN\b[^;]*\b(TYPE|SET\s+DATA\s+TYPE)\b/i, 'changes a column type'],
+  [/\bALTER\s+TABLE\b[^;]*\bRENAME\b/i, 'renames a table or column (old code breaks)'],
+  [/\bTRUNCATE\b/i, 'truncates data'],
+  [/\bDELETE\s+FROM\b/i, 'deletes rows'],
+  [/\bUPDATE\s+(?:ONLY\s+)?(?:"[^"]+"|[\w.]+)(?:\s*\.\s*(?:"[^"]+"|\w+))?\s+SET\b/i, 'bulk-updates rows'],
+  [/\bALTER\s+TABLE\b[^;]*\bSET\s+NOT\s+NULL\b/i, 'adds NOT NULL to an existing column'],
+];
+
+/** Reasons a migration needs a person's approval before it deploys (empty when it is additive only). */
+export function classifyMigration(body: string): string[] {
+  const code = body.replace(/--[^\n]*/g, '');
+  return DESTRUCTIVE.filter(([re]) => re.test(code)).map(([, why]) => why);
+}
