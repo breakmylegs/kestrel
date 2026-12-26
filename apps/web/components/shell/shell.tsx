@@ -127,6 +127,7 @@ function TopBar({ appName, user }: { appName: string; user: { name: string; role
 }
 
 export const THEMES = [
+  { value: 'fightmilk', label: 'Fight Milk', swatch: ['#f5ea14', '#1f45d6'] },
   { value: 'light', label: 'Light', swatch: ['#f6f7fb', '#5b5ce2'] },
   { value: 'dark', label: 'Dark', swatch: ['#0b1020', '#7072ec'] },
   { value: 'celtic', label: 'Celtic FC', swatch: ['#ffffff', '#0b7a3e'] },
@@ -135,15 +136,15 @@ export const THEMES = [
 
 /** Applies a theme to the page. "system" follows the operating system's light or dark setting. */
 export function applyTheme(t: string) {
-  try { localStorage.setItem('k-theme', t); } catch { /* private mode */ }
-  document.cookie = `k-theme=${t}; path=/; max-age=31536000; samesite=lax`;
+  try { localStorage.setItem('k-theme-v2', t); } catch { /* private mode */ }
+  document.cookie = `k-theme2=${t}; path=/; max-age=31536000; samesite=lax`;
   const resolved = t === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : t;
   document.documentElement.dataset.theme = resolved;
 }
 
 function ThemeMenu({ initial }: { initial: string }) {
-  const [theme, setTheme] = useState(() => (typeof window !== 'undefined' && localStorage.getItem('k-theme')) || initial || 'system');
-  const current = THEMES.find((t) => t.value === theme) ?? THEMES[3];
+  const [theme, setTheme] = useState(() => (typeof window !== 'undefined' && localStorage.getItem('k-theme-v2')) || initial || 'fightmilk');
+  const current = THEMES.find((t) => t.value === theme) ?? THEMES[0];
   const choose = (t: string) => {
     setTheme(t);
     applyTheme(t);

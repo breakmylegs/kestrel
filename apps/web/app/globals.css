@@ -102,6 +102,46 @@
 }
 [data-theme="celtic"] ::selection { background: #bfe3cc; color: #033a1c; }
 
+/* Fight Milk theme (the default for everyone since 26 Dec): screen-printed poster look. Royal and periwinkle blue
+   halftone canvas, ink-black rail, highlighter-yellow primary actions with black type, the badge's label blue and cream
+   yellow, condensed poster headings. Colours, type and texture only: no photographs, logos or show artwork. Chart
+   palette validated with the dataviz checker (all checks pass). */
+[data-theme="fightmilk"] {
+  --k-canvas: #c9d3f5; --k-surface: #ffffff; --k-subtle: #f1f4fd; --k-raised: #ffffff;
+  --k-rail: #141414; --k-rail-raised: #2a2a2a; --k-rail-text: #ece9c4; --k-selected: #fdf9b8;
+  --k-ink: #121212; --k-secondary: #2f3550; --k-muted: #4a5170; --k-faint: #8790b0;
+  --k-line: #d4dbf3; --k-line-strong: #aab6e2;
+  --k-action: #f5ea14; --k-action-hover: #e2d50a; --k-link: #1f45d6; --k-focus: #1f45d6;
+  --k-ok: #0f6b3a; --k-ok-bg: #e6f5ec; --k-warn: #8a5a00; --k-warn-bg: #fff6c2;
+  --k-danger: #b42318; --k-danger-bg: #fef3f2; --k-info: #1f45d6; --k-info-bg: #e8edfc;
+  --k-ai: #1f45d6; --k-ai-bg: #e8edfc;
+  --k-c1: #1f45d6; --k-c2: #c99a00; --k-c3: #3f8fc4; --k-c4: #7a5af8; --k-c5: #8790b0; --k-grid: #e3e8f8;
+  --color-on-action: #121212;
+  --color-brand-50: #eef1fd; --color-brand-100: #e0e6fb; --color-brand-200: #c3cff6; --color-brand-300: #93a7ee; --color-brand-400: #5b7ae4;
+  --color-brand-500: #3558dc; --color-brand-600: #1f45d6; --color-brand-700: #1836ad; --color-brand-800: #132a86; --color-brand-900: #0e1f63;
+  color-scheme: light;
+}
+[data-theme="fightmilk"] body {
+  background-image: radial-gradient(rgb(31 69 214 / 0.16) 1px, transparent 1.3px);
+  background-size: 6px 6px;
+}
+[data-theme="fightmilk"] h1,
+[data-theme="fightmilk"] main h2 {
+  font-family: var(--font-display), var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+[data-theme="fightmilk"] h1 { font-weight: 700; }
+[data-theme="fightmilk"] main h2 { font-weight: 600; }
+[data-theme="fightmilk"] ::selection { background: #f5ea14; color: #121212; }
+/* Yellow is a fill, never text: anything that uses the action colour as text (active tabs, ticks) reads as ink, and
+   white text on a yellow fill (count badges, initials) becomes ink too. */
+[data-theme="fightmilk"] .text-action,
+[data-theme="fightmilk"] [class*="data-[state=active]:text-action"][data-state="active"],
+[data-theme="fightmilk"] [aria-current="page"].text-action { color: var(--color-ink); }
+[data-theme="fightmilk"] .bg-action.text-white,
+[data-theme="fightmilk"] .bg-action .text-white { color: #121212; }
+
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
   body { @apply bg-canvas text-ink font-sans antialiased; font-size: 14px; line-height: 1.5; font-feature-settings: "cv11", "ss01"; }

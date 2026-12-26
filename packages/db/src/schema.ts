@@ -45,7 +45,7 @@ export const appUser = pgTable('app_user', {
   email: text('email'),
   displayName: text('display_name').notNull().default(''),
   timezone: text('timezone').notNull().default('Europe/London'),
-  theme: text('theme').notNull().default('system'),
+  theme: text('theme').notNull().default('fightmilk'),
   lastLoginAt: ts('last_login_at'),
   disabledAt: ts('disabled_at'),
   createdAt: created(),

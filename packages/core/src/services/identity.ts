@@ -126,6 +126,6 @@ export async function setUserPreferences(db: Db, actor: Actor, prefs: { timezone
     try { new Intl.DateTimeFormat('en-GB', { timeZone: prefs.timezone }); } catch { throw new ValidationError('Unknown time zone.'); }
     patch.timezone = prefs.timezone;
   }
-  if (prefs.theme && ['light', 'dark', 'system', 'celtic'].includes(prefs.theme)) patch.theme = prefs.theme;
+  if (prefs.theme && ['fightmilk', 'light', 'dark', 'system', 'celtic'].includes(prefs.theme)) patch.theme = prefs.theme;
   await db.update(schema.appUser).set(patch).where(eq(schema.appUser.id, actor.userId));
 }
