@@ -5,6 +5,7 @@ import { Shell } from '@/components/shell/shell';
 import { ToastProvider } from '@/components/ui/toast';
 import { TipProvider } from '@/components/ui/overlays';
 import { ROLE_LABEL } from '@/lib/format';
+import { ThemeBackdrop } from '@/components/shell/theme-backdrop';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,6 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <>
       <meta name="csrf-token" content={ctx.csrf} />
+      <ThemeBackdrop />
       <TipProvider>
         <ToastProvider>
           <Shell

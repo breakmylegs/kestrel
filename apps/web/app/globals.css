@@ -139,6 +139,21 @@
 [data-theme="fightmilk"] .text-action,
 [data-theme="fightmilk"] [class*="data-[state=active]:text-action"][data-state="active"],
 [data-theme="fightmilk"] [aria-current="page"].text-action { color: var(--color-ink); }
+/* Owner-supplied images as a faint fixed collage behind everything (signed-in pages only). Panels stay opaque white,
+   so text contrast is unaffected; the layer sits under the page content and never takes clicks. */
+.k-backdrop { display: none; }
+[data-theme="fightmilk"] .k-backdrop {
+  display: grid; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr);
+}
+[data-theme="fightmilk"] .k-backdrop img {
+  width: 100%; height: 100%; object-fit: cover; opacity: 0.13; filter: saturate(0.85); mix-blend-mode: multiply;
+}
+@media (max-width: 800px) {
+  [data-theme="fightmilk"] .k-backdrop { grid-template-columns: 1fr; }
+  [data-theme="fightmilk"] .k-backdrop img:nth-child(n + 3) { display: none; }
+}
+@media (prefers-reduced-transparency: reduce) { [data-theme="fightmilk"] .k-backdrop { display: none; } }
 [data-theme="fightmilk"] .bg-action.text-white,
 [data-theme="fightmilk"] .bg-action .text-white { color: #121212; }
 
